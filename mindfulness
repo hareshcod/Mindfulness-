@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro Mindfulness Coach</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient backgrounds */
+        .bg-calm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .bg-nature {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .bg-ocean {
+            background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .bg-sunset {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .bg-twilight {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(20deg); }
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(var(--drift));
+                opacity: 0;
+            }
+        }
+
+        /* Breathing circle */
+        .breathing-circle {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: breathe 8s ease-in-out infinite;
+            display: none;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.6; }
+        }
+
+        /* Main container */
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            z-index: 10;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .activity-card {
+            background: rgba(255, 255, 255, 0.25);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .activity-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .activity-text {
+            color: white;
+            font-size: 24px;
+            line-height: 1.6;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+        }
+
+        .activity-duration {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .timer {
+            font-size: 48px;
+            color: white;
+            font-weight: 300;
+            margin: 20px 0;
+            display: none;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .complete-message {
+            color: white;
+            font-size: 18px;
+            margin-top: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .complete-message.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .activity-text {
+                font-size: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-calm">
+    <div class="breathing-circle"></div>
+    
+    <button class="sound-toggle" id="soundToggle">🔊</button>
+
+    <div class="container">
+        <div class="logo">🧘</div>
+        <h1>Micro Mindfulness Coach</h1>
+        
+        <div class="activity-card">
+            <div class="activity-icon" id="activityIcon">🌸</div>
+            <div class="activity-text" id="activityText">Click below to begin your moment of peace</div>
+            <div class="activity-duration" id="activityDuration"></div>
+            <div class="timer" id="timer"></div>
+            <div class="complete-message" id="completeMessage">✨ Well done! Take this calm with you.</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-primary" id="newActivity">New Activity</button>
+            <button class="btn-secondary" id="startTimer" style="display: none;">Start</button>
+        </div>
+    </div>
+
+    <script>
+        const activities = [
+            { icon: '🌬️', text: 'Take 3 deep breaths', duration: 30, type: 'breathing' },
+            { icon: '👀', text: 'Notice 3 things you can see', duration: 20, type: 'observation' },
+            { icon: '👂', text: 'Listen to the sounds around you for a moment', duration: 30, type: 'observation' },
+            { icon: '✋', text: 'Feel your feet on the ground', duration: 15, type: 'body' },
+            { icon: '💭', text: 'Observe your thoughts without judgment', duration: 45, type: 'meditation' },
+            { icon: '😊', text: 'Smile gently and notice how it feels', duration: 15, type: 'body' },
+            { icon: '🙏', text: 'Think of one thing you\'re grateful for', duration: 20, type: 'gratitude' },
+            { icon: '🌊', text: 'Imagine waves washing away tension', duration: 30, type: 'visualization' },
+            { icon: '💪', text: 'Relax your shoulders and jaw', duration: 15, type: 'body' },
+            { icon: '🎯', text: 'Focus on this moment, just as it is', duration: 30, type: 'meditation' },
+            { icon: '🌈', text: 'Notice one color in your surroundings', duration: 15, type: 'observation' },
+            { icon: '🤲', text: 'Place your hand on your heart and breathe', duration: 25, type: 'breathing' },
+            { icon: '🌟', text: 'Set a gentle intention for the next hour', duration: 20, type: 'intention' },
+            { icon: '🍃', text: 'Imagine breathing in calm, breathing out stress', duration: 30, type: 'breathing' },
+            { icon: '✨', text: 'Notice the space between your thoughts', duration: 35, type: 'meditation' }
+        ];
+
+        const backgrounds = ['bg-calm', 'bg-nature', 'bg-ocean', 'bg-sunset', 'bg-twilight'];
+        
+        let currentActivity = null;
+        let timerInterval = null;
+        let soundEnabled = true;
+        let audioContext = null;
+
+        // Create floating particles
+        function createParticles() {
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particle.style.setProperty('--drift', (Math.random() - 0.5) * 200 + 'px');
+                document.body.appendChild(particle);
+            }
+        }
+
+        // Calming ambient sound generator
+        function playAmbientSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 200 + Math.random() * 100;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.02, audioContext.currentTime + 1);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 3);
+        }
+
+        function getRandomActivity() {
+            return activities[Math.floor(Math.random() * activities.length)];
+        }
+
+        function getRandomBackground() {
+            return backgrounds[Math.floor(Math.random() * backgrounds.length)];
+        }
+
+        function displayActivity() {
+            // Clear any existing timer
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            currentActivity = getRandomActivity();
+            
+            document.getElementById('activityIcon').textContent = currentActivity.icon;
+            document.getElementById('activityText').textContent = currentActivity.text;
+            document.getElementById('activityDuration').textContent = `${currentActivity.duration} seconds`;
+            document.getElementById('timer').style.display = 'none';
+            document.getElementById('completeMessage').classList.remove('show');
+            
+            const startButton = document.getElementById('startTimer');
+            startButton.style.display = 'inline-block';
+            startButton.textContent = 'Start';
+            
+            // Change background
+            document.body.className = getRandomBackground();
+            
+            // Show breathing circle for breathing exercises
+            const breathingCircle = document.querySelector('.breathing-circle');
+            if (currentActivity.type === 'breathing') {
+                breathingCircle.style.display = 'block';
+            } else {
+                breathingCircle.style.display = 'none';
+            }
+            
+            if (soundEnabled && audioContext) {
+                playAmbientSound();
+            }
+        }
+
+        function startTimer() {
+            // Clear any existing timer
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            let timeLeft = currentActivity.duration;
+            const timerElement = document.getElementById('timer');
+            const startButton = document.getElementById('startTimer');
+            const completeMessage = document.getElementById('completeMessage');
+            
+            // Hide complete message and show timer
+            completeMessage.classList.remove('show');
+            timerElement.style.display = 'block';
+            startButton.style.display = 'none';
+            timerElement.textContent = timeLeft + 's';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft + 's';
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    timerElement.style.display = 'none';
+                    completeMessage.classList.add('show');
+                    startButton.style.display = 'inline-block';
+                    startButton.textContent = 'Start Again';
+                    
+                    if (soundEnabled && audioContext) {
+                        playCompletionSound();
+                    }
+                }
+            }, 1000);
+        }
+
+        function playCompletionSound() {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 440;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (soundEnabled && !audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Event listeners
+        document.getElementById('newActivity').addEventListener('click', displayActivity);
+        document.getElementById('startTimer').addEventListener('click', startTimer);
+        document.getElementById('soundToggle').addEventListener('click', toggleSound);
+
+        // Initialize
+        createParticles();
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    </script>
+</body>
+</html>
